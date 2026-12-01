@@ -84,8 +84,42 @@ def _context(evidence: dict[str, dict]) -> str:
 def judge(question: str, evidence: dict[str, dict], history: list[dict]) -> dict:
     """Ask the fast model for a sufficiency verdict + next action. Always returns a dict with
     keys sufficient (bool), missing (str), action (str), arg (str)."""
-    # Part 3 — TODO: build the prompt (question, evidence, previous actions), call llm.chat with
-    raise NotImplementedError("TODO(Part 3): build the prompt (question, evidence, previous actions), call llm.chat with")
+    slugs = list(dict.fromkeys(item["slug"] for item in evidence.values()))
+    if history:
+        past = "\n".join(
+            f"step {i}: {h.get('action')}({json.dumps(h.get('arg', ''))}) -> +{h.get('added', 0)} items"
+            for i, h in enumerate(history, 1))
+    else:
+        past = "(none yet; the initial search used the question itself)"
+    prompt = (f"Question:\n{question}\n\n"
+              f"Evidence collected so far:\n{_context(evidence) or '(none)'}\n\n"
+              f"Page slugs available for open_page / follow_links:\n{', '.join(slugs) or '(none)'}\n\n"
+              f"Previous actions (do not repeat them):\n{past}\n\n"
+              "Reply with the JSON object only.")
+    text = llm.chat(prompt, system=JUDGE_SYSTEM, tier="fast", max_tokens=300)
+
+    raw = llm.parse_json(text, default={})
+    if not isinstance(raw, dict):
+        raw = {}
+
+    suff = raw.get("sufficient", False)
+    if isinstance(suff, str):
+        suff = suff.strip().lower() == "true"
+    else:
+        suff = bool(suff)
+
+    action = str(raw.get("action") or "").strip().lower()
+    if action not in TOOLS and action != "answer":
+        action = "answer"
+    if suff:
+        action = "answer"
+
+    missing = raw.get("missing")
+    arg = raw.get("arg")
+    return {"sufficient": suff,
+            "missing": "" if missing is None else str(missing),
+            "action": action,
+            "arg": "" if arg is None else str(arg)}
 
 
 def answer(question: str, max_steps: int = 4) -> dict:
@@ -98,8 +132,36 @@ def answer(question: str, max_steps: int = 4) -> dict:
     3. generate(question, context). Record whether the last verdict was sufficient: that is the
        signal for *selective generation* (you may abstain when it is False).
     """
-    # Part 3 — TODO: implement the loop described above
-    raise NotImplementedError("TODO(Part 3): implement the loop described above")
+    evidence = {item["id"]: item for item in tool_search(question)}
+    trace: list[dict] = []
+    for _ in range(max_steps):
+        v = judge(question, evidence, trace)
+        v["added"] = 0
+        trace.append(v)
+        if v["action"] == "answer":
+            stop = "answer"                                         # (1) judge says sufficient
+            break
+        if not v["arg"].strip():
+            stop = "no_arg"                                         # (1') tool chosen but nothing to run
+            break
+        new = [it for it in TOOLS[v["action"]](v["arg"]) if it["id"] not in evidence]
+        v["added"] = len(new)
+        if not new:
+            stop = "stuck"                                          # (2) action added no new evidence
+            break
+        for it in new:
+            evidence[it["id"]] = it
+    else:
+        stop = "budget"                                             # (3) max_steps used up
+
+    context = _context(evidence)
+    return {"answer": generate(question, context),
+            "pages": list(dict.fromkeys(it["slug"] for it in evidence.values())),
+            "steps": len(trace),
+            "sufficient": bool(trace[-1]["sufficient"]) if trace else False,
+            "stop": stop,
+            "trace": trace,
+            "context_tokens": llm.approx_tokens(context)}
 
 
 if __name__ == "__main__":
@@ -109,4 +171,4 @@ if __name__ == "__main__":
         print(f"step {i}: sufficient={t['sufficient']} -> {t['action']}({t['arg']})  missing: {t['missing'][:80]}")
     print("\n" + out["answer"])
     print("\npages:", ", ".join(out["pages"]))
-    print(json.dumps({k: out[k] for k in ("steps", "sufficient", "context_tokens")}))
+    print(json.dumps({k: out[k] for k in ("steps", "stop", "sufficient", "context_tokens")}))
