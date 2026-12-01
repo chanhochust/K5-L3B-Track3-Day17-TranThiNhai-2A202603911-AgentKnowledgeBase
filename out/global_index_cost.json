@@ -1,0 +1,9 @@
+{
+  "communities": 7,
+  "calls": 7,
+  "input_tokens": 47198,
+  "output_tokens": 11427,
+  "cost_usd": 0.2087,
+  "pages_covered": 89,
+  "note": "from bonus/global_summaries.py run"
+}

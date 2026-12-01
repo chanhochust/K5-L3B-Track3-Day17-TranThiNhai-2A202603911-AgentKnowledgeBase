@@ -1,0 +1,24 @@
+7 cộng đồng Louvain, phủ 89/110 trang (trang không có cạnh RELATED bị bỏ)
+  C0: 32 trang — graph-nexus-timeline-react-api, graph-nexus-timeline-js-api, graph-nexus-timeline-js-events, graph-nexus-timeline-js-timeline-basics, graph-nexus-timeline-js-migration …
+  C1: 18 trang — graph-nexus-api-signatures, graph-nexus-basics-map-mode, graph-nexus-basics-combos, graph-nexus-best-practices-asynchronous-javascript, graph-nexus-features-combos-concepts …
+  C2: 16 trang — graph-nexus-installing-using-graph-nexus-with-plain-javascript, site, graph-nexus-api, graph-nexus-installing-installing-graph-nexus, graph-nexus-installing-using-graph-nexus-with-rollup …
+  C3: 14 trang — graph-nexus-installing-using-graph-nexus-with-react, graph-nexus-integrations-vue-reference, graph-nexus-integrations-react-reference, graph-nexus-installing-using-graph-nexus-with-angular, graph-nexus-integrations-angular-reference …
+  C4:  5 trang — graph-nexus-timeline-react-time-zones, graph-nexus-timeline-react-handling-time, graph-nexus-timeline-js-handling-time, graph-nexus-timeline-js-time-zones, graph-nexus-features-time-zones
+  C5:  2 trang — graph-nexus-features-graph-centrality, examples-centrality
+  C6:  2 trang — graph-nexus-features-chart-export, graph-nexus-features-pdf-export
+index (community summaries): {'communities': 7, 'calls': 7, 'input_tokens': 47198, 'output_tokens': 11427, 'cost_usd': 0.2087}
+
+| câu | type | flat | agentic | wiki | graph | hybrid | **global** | recall global | ctx tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| q07 | aggregation | 0.5 | 1.0 | 0.5 | 0.5 | 0.5 | **1.0** | 1.0 | 5318 |
+| q21 | aggregation | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | **0.0** | 1.0 | 4180 |
+| q11 | conflict | 0.5 | 0.5 | 1.0 | 0.5 | 0.5 | **0.5** | 1.0 | 4669 |
+
+q07 communities [5, 1, 0] · judge: All key facts are present: betweenness uses direction (directed:true), PageRank uses direction, and eigencentrality ignores direction.
+  answer: Betweenness centrality and PageRank take link direction into account, while eigencentrality ignores it [graph-nexus-features-graph-centrality]. Specifically: - Betweenness uses `directed:true` when link directions influence calculations [graph-nexus-features-graph-centrality] - PageRank accounts for link direction and connection weight [graph-nexus-features-graph-centrality] - Eigencentrality does not consider link direction [graph-nexus-features-graph-centrality]
+
+q21 communities [1, 2, 5] · judge: The reference lists specific languages not supported by WebGL renderer, but the answer claims the docs don't cover this topic.
+  answer: The documentation does not cover this.
+
+q11 communities [2, 6, 0] · judge: The answer states only one side of the contradiction (no dependencies) without acknowledging that other documentation pages mention PDFKit as a dependency.
+  answer: No, PDF export requires no additional dependency, import, or script tag because the PDF writer is built into Nexus [graph-nexus-features-pdf-export].

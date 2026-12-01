@@ -128,3 +128,20 @@ Nhóm multi_hop + cross_component + conflict (8 câu): flat 81%, agentic 81%, wi
 > *"Với một bộ tài liệu SDK thật của công ty, tôi sẽ chọn **flat RAG (heading chunks + BM25) làm mặc định, cộng wiki compile chạy định kỳ như công cụ lint mâu thuẫn tài liệu** vì flat đạt 90% với 1 lời gọi và ngữ cảnh nhỏ nhất, không hệ thống nào hơn nó có ý nghĩa thống kê, còn wiki/graph cần ngữ cảnh lớn gấp ~1,9–2,8 lần mỗi câu cộng chi phí index nên không bao giờ hoà vốn."*
 
 Tài liệu SDK dùng đúng tên API trong câu hỏi nên BM25 + breadcrumb đã lấy ít nhất một trang gold cho 23/23 câu (mục 2). Giá trị riêng của wiki là phát hiện mâu thuẫn lúc index (q11) — dùng để báo người viết tài liệu sửa, nhưng phải kiểm tra tay vì chỉ ~2/9 dòng CONFLICT là thật (mục 4). Không dùng graph làm mặc định: triple đảo chiều lọt bộ lọc evidence và làm sai q13 (mục 5–6). Sẽ xem lại nếu bộ câu hỏi thật có nhiều câu cross_component (hybrid 100%) hoặc benchmark lớn hơn cho thấy khác biệt có ý nghĩa.
+
+## 9. Bonus 
+
+### 9.1 Global summaries (GraphRAG global search) — `kb/global_rag.py`
+
+Louvain (`networkx`, seed 0) trên đồ thị trang–trang của cạnh `RELATED` → **7 cộng đồng** (32, 18, 16, 14, 5, 2, 2 trang; phủ 89/110 trang — 21 trang không có cạnh RELATED). Mỗi cộng đồng: facts của các trang (`page_notes.json`, ≤ 8 fact/trang) → model strong viết một "community report" (chủ đề, key facts giữ đủ danh sách, mâu thuẫn). Trả lời: BM25 chọn top-3 report → `generate()` dùng chung. Index: **7 lời gọi, 47 198 / 11 427 token, 0,21 USD** (wiki 0,86, graph 1,63).
+
+| Câu | flat | agentic | wiki | graph | hybrid | **global** | ngữ cảnh global (token) |
+|---|---|---|---|---|---|---|---|
+| q07 (aggregation) | 0,5 | 1,0 | 0,5 | 0,5 | 0,5 | **1,0** | 5 318 |
+| q21 (aggregation) | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | **0,0** | 4 180 |
+| q11 (conflict) | 0,5 | 0,5 | 1,0 | 0,5 | 0,5 | **0,5** | 4 669 |
+
+- **q07 thắng:** cộng đồng C5 chỉ có 2 trang (`graph-centrality`, `examples-centrality`), report liệt kê đủ 5 độ đo và độ đo nào xét hướng cạnh → global là hệ thống thứ hai (sau agentic) đạt 1.
+- **q21 thua:** trang `integrations-webgl` thuộc cộng đồng lớn C1 (18 trang); ghi chú của trang có danh sách ngôn ngữ (*"Bangla/Bengali, Burmese, Gujarati, Hindi…"*) nhưng report C1 làm mất danh sách đó dù prompt yêu cầu giữ đủ liệt kê → câu trả lời "The documentation does not cover this.".
+- **q11:** top-3 có cả C2 (chứa PDFKit) và C6 (chứa "built in") nhưng generator vẫn chọn một phía (*"No… built into Nexus"*) — ngược với các hệ thống khác (chọn PDFKit).
+- Nhận xét: global search hợp với câu hỏi về một chủ đề gọn trong một cộng đồng nhỏ (q07), nhưng tóm tắt cộng đồng lớn làm mất chi tiết liệt kê (q21); trên 2 câu aggregation được 50% so với flat 75%, agentic 100%. Chỉ 2–3 câu nên chỉ mang tính minh hoạ.

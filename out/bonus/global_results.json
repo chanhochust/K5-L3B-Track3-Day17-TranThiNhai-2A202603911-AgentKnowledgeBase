@@ -1,0 +1,62 @@
+{
+ "index": {
+  "communities": 7,
+  "calls": 7,
+  "input_tokens": 47198,
+  "output_tokens": 11427,
+  "cost_usd": 0.2087
+ },
+ "results": [
+  {
+   "id": "q07",
+   "type": "aggregation",
+   "communities": [
+    5,
+    1,
+    0
+   ],
+   "answer": "Betweenness centrality and PageRank take link direction into account, while eigencentrality ignores it [graph-nexus-features-graph-centrality].\n\nSpecifically:\n- Betweenness uses `directed:true` when link directions influence calculations [graph-nexus-features-graph-centrality]\n- PageRank accounts for link direction and connection weight [graph-nexus-features-graph-centrality]\n- Eigencentrality does not consider link direction [graph-nexus-features-graph-centrality]",
+   "score": 1.0,
+   "reason": "All key facts are present: betweenness uses direction (directed:true), PageRank uses direction, and eigencentrality ignores direction.",
+   "recall": 1.0,
+   "calls": 1,
+   "input_tokens": 10084,
+   "cost_usd": 0.02154,
+   "context_tokens": 5318
+  },
+  {
+   "id": "q21",
+   "type": "aggregation",
+   "communities": [
+    1,
+    2,
+    5
+   ],
+   "answer": "The documentation does not cover this.",
+   "score": 0.0,
+   "reason": "The reference lists specific languages not supported by WebGL renderer, but the answer claims the docs don't cover this topic.",
+   "recall": 1.0,
+   "calls": 1,
+   "input_tokens": 8842,
+   "cost_usd": 0.01782,
+   "context_tokens": 4180
+  },
+  {
+   "id": "q11",
+   "type": "conflict",
+   "communities": [
+    2,
+    6,
+    0
+   ],
+   "answer": "No, PDF export requires no additional dependency, import, or script tag because the PDF writer is built into Nexus [graph-nexus-features-pdf-export].",
+   "score": 0.5,
+   "reason": "The answer states only one side of the contradiction (no dependencies) without acknowledging that other documentation pages mention PDFKit as a dependency.",
+   "recall": 1.0,
+   "calls": 1,
+   "input_tokens": 9651,
+   "cost_usd": 0.01973,
+   "context_tokens": 4669
+  }
+ ]
+}
